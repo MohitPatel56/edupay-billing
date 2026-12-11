@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import json
 import mimetypes
+import os
 import re
+import sqlite3
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -399,8 +401,8 @@ class EduPayRequestHandler(BaseHTTPRequestHandler):
 
 def run_server(host: Optional[str] = None, port: Optional[int] = None) -> None:
     init_database()
-    bind_host = host or Config.HOST
-    bind_port = port or Config.PORT
+    bind_host = host or os.environ.get("HOST", "0.0.0.0")
+    bind_port = port or int(os.environ.get("PORT", Config.PORT))
     server = ThreadingHTTPServer((bind_host, bind_port), EduPayRequestHandler)
     print(f"EduPay Billing server running at http://{bind_host}:{bind_port}")
     try:
@@ -412,5 +414,4 @@ def run_server(host: Optional[str] = None, port: Optional[int] = None) -> None:
 
 
 if __name__ == "__main__":
-    import sqlite3  # noqa: F401
     run_server()
