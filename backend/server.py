@@ -377,14 +377,17 @@ class EduPayRequestHandler(BaseHTTPRequestHandler):
             self._send_json(404, {"error": f"Endpoint {path} not found."})
 
         except ValidationError as exc:
-            self._send_json(400, {"error": str(exc)})
-        except HttpError as exc:
-            self._send_json(exc.status, {"error": exc.message})
-        except sqlite3.IntegrityError as exc:
-            self._send_json(409, {"error": f"Database constraint error: {exc}"})
-        except Exception as exc:
-            sys.stderr.write(f"[EduPay ERROR] {exc}\n")
-            self._send_json(500, {"error": f"Internal server error: {exc}"})
+         self._send_json(400, {"error": str(exc)})
+     except HttpError as exc:
+         self._send_json(exc.status, {"error": exc.message})
+     except sqlite3.IntegrityError as exc:
+         self._send_json(409, {"error": f"Database constraint error: {exc}"})
+     except Exception as exc:
+         if exc.__class__.__name__ == "IntegrityError":
+             self._send_json(409, {"error": f"Database constraint error: {exc}"})
+             return
+         sys.stderr.write(f"[EduPay ERROR] {exc}\n")
+         self._send_json(500, {"error": f"Internal server error: {exc}"})
 
     def do_GET(self) -> None:
         self._dispatch("GET")
